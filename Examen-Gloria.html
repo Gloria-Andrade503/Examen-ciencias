@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen del tema "Origen y evolución de la Tierra"</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .quiz-container {
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 800px;
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            margin-bottom: 0.75rem;
+        }
+        .option-label:hover {
+            background-color: #f9fafb;
+            border-color: #d1d5db;
+        }
+        .option-label input[type="radio"] {
+            margin-right: 0.75rem;
+            accent-color: #4f46e5;
+            transform: scale(1.2);
+        }
+        .option-label.correct {
+            background-color: #d1fae5;
+            border-color: #34d399;
+        }
+        .option-label.incorrect {
+            background-color: #fee2e2;
+            border-color: #f87171;
+        }
+        .feedback-box {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-top: 1rem;
+        }
+        .feedback-box.correct {
+            background-color: #d1fae5;
+            border: 1px solid #34d399;
+            color: #065f46;
+        }
+        .feedback-box.incorrect {
+            background-color: #fee2e2;
+            border: 1px solid #f87171;
+            color: #b91c1c;
+        }
+        .button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: background-color 0.2s ease-in-out;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .button-primary {
+            background-color: #4f46e5;
+            color: #ffffff;
+        }
+        .button-primary:hover {
+            background-color: #4338ca;
+        }
+        .button-secondary {
+            background-color: #e0e7ff;
+            color: #4f46e5;
+        }
+        .button-secondary:hover {
+            background-color: #c7d2fe;
+        }
+        .summary-container {
+            text-align: center;
+            margin-top: 2rem;
+        }
+        .summary-container h2 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+        .summary-container p {
+            font-size: 1.125rem;
+            color: #4b5563;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quizApp" class="quiz-container">
+        <h1 class="text-3xl font-bold text-gray-900 text-center">Examen: Origen y evolución de la Tierra</h1>
+        <div id="questionContainer" class="hidden">
+            <p id="questionText" class="text-xl font-semibold text-gray-800 mb-4"></p>
+            <div id="optionsContainer" class="flex flex-col"></div>
+            <div id="feedback" class="feedback-box hidden"></div>
+            <div class="flex justify-between mt-6">
+                <button id="checkAnswerBtn" class="button button-primary">Verificar Respuesta</button>
+                <button id="nextQuestionBtn" class="button button-secondary hidden">Siguiente Pregunta</button>
+            </div>
+        </div>
+        <div id="startScreen" class="text-center">
+            <p class="text-lg text-gray-700 mb-6">En este examen sobre el origen y evolución de la Tierra, puedes usar tus apuntes. Recuerda que solo tienes una oportunidad. ¡Buena suerte!</p>
+            <button id="startQuizBtn" class="button button-primary">Comenzar Examen</button>
+        </div>
+        <div id="summaryScreen" class="summary-container hidden">
+            <h2 id="summaryTitle"></h2>
+            <p id="summaryScore"></p>
+            <button id="restartQuizBtn" class="button button-primary">Salir del examen</button>
+        </div>
+    </div>
+
+    <script>
+        // Preguntas sobre origen y evolución de la Tierra
+        const questions = [
+          {
+            question: "¿Cuál es la teoría más aceptada sobre el origen del Sistema Solar?",
+            options: ["Teoría del Big Bang", "Teoría Nebular", "Teoría de la Panspermia", "Teoría Geocéntrica"],
+            correctAnswer: "Teoría Nebular",
+            rationale: "La Teoría Nebular sugiere que el Sistema Solar se formó a partir de una nube de gas y polvo que colapsó."
+          },
+          {
+            question: "¿Hace aproximadamente cuánto tiempo se formó la Tierra?",
+            options: ["4.6 millones de años", "4.6 mil millones de años", "460 millones de años", "46 mil años"],
+            correctAnswer: "4.6 mil millones de años",
+            rationale: "La Tierra se formó hace unos 4.6 mil millones de años a partir del disco protoplanetario."
+          },
+          {
+            question: "Según la teoría quimiosintética de Oparin-Haldane, ¿cómo se originaron los primeros compuestos orgánicos?",
+            options: ["Por fotosíntesis", "Por reacciones químicas en la atmósfera primitiva", "Por respiración celular", "Por fermentación"],
+            correctAnswer: "Por reacciones químicas en la atmósfera primitiva",
+            rationale: "Oparin y Haldane propusieron que los compuestos orgánicos se formaron en la atmósfera primitiva mediante reacciones químicas."
+          },
+          {
+            question: "¿Cuál era la característica principal de la atmósfera primitiva según Oparin-Haldane?",
+            options: ["Rica en oxígeno", "Rica en metano, amoníaco, hidrógeno y agua", "Rica en nitrógeno y oxígeno", "Rica en ozono"],
+            correctAnswer: "Rica en metano, amoníaco, hidrógeno y agua",
+            rationale: "La atmósfera primitiva era reductora y carecía de oxígeno libre, favoreciendo la síntesis de moléculas orgánicas."
+          },
+          {
+            question: "¿Qué procesos contribuyeron a la formación de la corteza terrestre?",
+            options: ["Erupciones volcánicas y enfriamiento del manto", "Fotosíntesis y fermentación", "Colisiones de meteoritos y luz solar", "Erosión y sedimentación únicamente"],
+            correctAnswer: "Erupciones volcánicas y enfriamiento del manto",
+            rationale: "La corteza se formó a partir del enfriamiento del magma y la actividad volcánica en la Tierra primitiva."
+          },
+          {
+            question: "¿Cuál era la era geológica más antigua?",
+            options: ["Cenozoica", "Mesozoica", "Paleozoica", "Precámbrica"],
+            correctAnswer: "Precámbrica",
+            rationale: "El eón Precámbrico comprende la mayor parte de la historia de la Tierra, antes del surgimiento de organismos complejos."
+          },
+          {
+            question: "¿Durante qué era aparecieron los primeros organismos pluricelulares?",
+            options: ["Cenozoica", "Mesozoica", "Paleozoica", "Precámbrica"],
+            correctAnswer: "Precámbrica",
+            rationale: "Los primeros organismos pluricelulares surgieron hacia el final del Precámbrico."
+          },
+          {
+            question: "¿Cuál era geológica es conocida como la 'era de los reptiles'?",
+            options: ["Paleozoica", "Mesozoica", "Cenozoica", "Precámbrica"],
+            correctAnswer: "Mesozoica",
+            rationale: "La era Mesozoica es famosa por la diversidad de reptiles, incluyendo los dinosaurios."
+          },
+          {
+            question: "¿En qué era se desarrollaron los mamíferos modernos y las aves?",
+            options: ["Precámbrica", "Paleozoica", "Mesozoica", "Cenozoica"],
+            correctAnswer: "Cenozoica",
+            rationale: "La era Cenozoica es conocida como la 'era de los mamíferos', tras la extinción de los dinosaurios."
+          },
+          {
+            question: "¿Qué evento marcó el final de la era Mesozoica?",
+            options: ["Extinción de los dinosaurios", "Aparición de los primeros peces", "Formación de la Pangea", "Revolución industrial"],
+            correctAnswer: "Extinción de los dinosaurios",
+            rationale: "Un evento de extinción masiva acabó con los dinosaurios y permitió la expansión de mamíferos."
+          },
+          {
+            question: "¿Qué grupo de organismos apareció primero en la Tierra?",
+            options: ["Plantas terrestres", "Algas y bacterias fotosintéticas", "Insectos", "Mamíferos"],
+            correctAnswer: "Algas y bacterias fotosintéticas",
+            rationale: "Los primeros organismos fueron microbios y algas capaces de fotosíntesis en ambientes acuáticos."
+          },
+          {
+            question: "¿Qué evento permitió la acumulación de oxígeno en la atmósfera?",
+            options: ["Fotosíntesis de cianobacterias", "Erupciones volcánicas", "Impacto de meteoritos", "Lluvias ácidas"],
+            correctAnswer: "Fotosíntesis de cianobacterias",
+            rationale: "La fotosíntesis de cianobacterias liberó oxígeno y transformó la atmósfera primitiva."
+          },
+          {
+            question: "¿Qué periodo geológico se conoce por la aparición masiva de invertebrados marinos?",
+            options: ["Cámbrico", "Devónico", "Jurásico", "Triásico"],
+            correctAnswer: "Cámbrico",
+            rationale: "Durante el Cámbrico ocurrió la 'explosión cámbrica', con rápida diversificación de invertebrados."
+          },
+          {
+            question: "¿En qué periodo aparecieron los primeros anfibios?",
+            options: ["Devónico", "Cámbrico", "Jurásico", "Carbonífero"],
+            correctAnswer: "Devónico",
+            rationale: "Los primeros anfibios evolucionaron a partir de peces con aletas lobuladas en el Devónico."
+          },
+          {
+            question: "¿Qué grupo de plantas dominaba durante el Carbonífero?",
+            options: ["Helechos y licopodios", "Angiospermas", "Gimnospermas", "Briófitas"],
+            correctAnswer: "Helechos y licopodios",
+            rationale: "Durante el Carbonífero abundaban helechos y licopodios gigantes que formaron grandes bosques."
+          },
+          {
+            question: "¿Qué animal apareció primero en la era Paleozoica?",
+            options: ["Peces", "Dinosaurios", "Mamíferos", "Aves"],
+            correctAnswer: "Peces",
+            rationale: "Los primeros vertebrados fueron peces que surgieron en los océanos de la era Paleozoica."
+          },
+          {
+            question: "¿Qué suceso permitió la colonización de ambientes terrestres por plantas y animales?",
+            options: ["Aparición de raíces y tejidos vasculares", "Extinción de los dinosaurios", "Fotosíntesis de cianobacterias", "Separación de Pangea"],
+            correctAnswer: "Aparición de raíces y tejidos vasculares",
+            rationale: "El desarrollo de raíces y tejidos vasculares permitió a las plantas sobrevivir en tierra firme."
+          },
+          {
+            question: "Según Oparin-Haldane, ¿qué moléculas fueron las primeras en formarse en la Tierra primitiva?",
+            options: ["Aminoácidos y nucleótidos", "Proteínas complejas", "ADN completo", "Clorofila"],
+            correctAnswer: "Aminoácidos y nucleótidos",
+            rationale: "Oparin y Haldane propusieron que los primeros compuestos orgánicos fueron aminoácidos y nucleótidos."
+          },
+          {
+            question: "¿Qué era geológica se caracteriza por la formación de montañas y la diversificación de peces y anfibios?",
+            options: ["Paleozoica", "Mesozoica", "Cenozoica", "Precámbrica"],
+            correctAnswer: "Paleozoica",
+            rationale: "Durante la era Paleozoica se formaron montañas y hubo una diversificación de la vida marina y terrestre."
+          },
+          {
+            question: "¿Qué tipo de vida dominaba los océanos en el Precámbrico?",
+            options: ["Microbios y algas unicelulares", "Mamíferos marinos", "Peces óseos", "Moluscos complejos"],
+            correctAnswer: "Microbios y algas unicelulares",
+            rationale: "En el Precámbrico, la vida estaba limitada a organismos microscópicos en los océanos."
+          }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+
+        const startScreen = document.getElementById('startScreen');
+        const quizContainer = document.getElementById('questionContainer');
+        const summaryScreen = document.getElementById('summaryScreen');
+        const startQuizBtn = document.getElementById('startQuizBtn');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const feedbackDiv = document.getElementById('feedback');
+        const checkAnswerBtn = document.getElementById('checkAnswerBtn');
+        const nextQuestionBtn = document.getElementById('nextQuestionBtn');
+        const summaryTitle = document.getElementById('summaryTitle');
+        const summaryScore = document.getElementById('summaryScore');
+        const restartQuizBtn = document.getElementById('restartQuizBtn');
+
+        startQuizBtn.addEventListener('click', startQuiz);
+        checkAnswerBtn.addEventListener('click', checkAnswer);
+        nextQuestionBtn.addEventListener('click', loadNextQuestion);
+        restartQuizBtn.addEventListener('click', restartQuiz);
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            resetQuizState();
+            const q = questions[currentQuestionIndex];
+            questionText.textContent = q.question;
+            optionsContainer.innerHTML = '';
+            q.options.forEach(option => {
+                const label = document.createElement('label');
+                label.className = 'option-label';
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'answer';
+                radio.value = option;
+                radio.addEventListener('change', () => {
+                    selectedOption = option;
+                    document.querySelectorAll('.option-label').forEach(lbl => lbl.classList.remove('bg-indigo-50', 'border-indigo-400'));
+                    label.classList.add('bg-indigo-50', 'border-indigo-400');
+                });
+                label.appendChild(radio);
+                label.appendChild(document.createTextNode(option));
+                optionsContainer.appendChild(label);
+            });
+        }
+
+        function checkAnswer() {
+            if (selectedOption === null) {
+                feedbackDiv.textContent = "Por favor, selecciona una opción.";
+                feedbackDiv.className = 'feedback-box incorrect';
+                feedbackDiv.classList.remove('hidden');
+                return;
+            }
+            const q = questions[currentQuestionIndex];
+            const allOptions = optionsContainer.querySelectorAll('input[type="radio"]');
+            let isCorrect = false;
+            allOptions.forEach(radio => {
+                const label = radio.closest('label');
+                radio.disabled = true;
+                if (radio.value === q.correctAnswer) {
+                    label.classList.add('correct');
+                    if (selectedOption === radio.value) isCorrect = true;
+                } else if (selectedOption === radio.value) {
+                    label.classList.add('incorrect');
+                }
+            });
+            if (isCorrect) {
+                score++;
+                feedbackDiv.textContent = "¡Correcto! " + q.rationale;
+                feedbackDiv.className = 'feedback-box correct';
+            } else {
+                feedbackDiv.textContent = "Incorrecto. La respuesta correcta era: " + q.correctAnswer + ". " + q.rationale;
+                feedbackDiv.className = 'feedback-box incorrect';
+            }
+            feedbackDiv.classList.remove('hidden');
+            checkAnswerBtn.classList.add('hidden');
+            nextQuestionBtn.classList.remove('hidden');
+        }
+
+        function loadNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function resetQuizState() {
+            selectedOption = null;
+            feedbackDiv.classList.add('hidden');
+            checkAnswerBtn.classList.remove('hidden');
+            nextQuestionBtn.classList.add('hidden');
+            optionsContainer.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.disabled = false;
+                radio.checked = false;
+            });
+            document.querySelectorAll('.option-label').forEach(label => {
+                label.classList.remove('correct', 'incorrect', 'bg-indigo-50', 'border-indigo-400');
+            });
+        }
+
+        function showSummary() {
+            quizContainer.classList.add('hidden');
+            summaryScreen.classList.remove('hidden');
+            summaryTitle.textContent = "Examen finalizado";
+            summaryScore.textContent = `Has obtenido ${score} de ${questions.length} respuestas correctas.`;
+        }
+
+        function restartQuiz() {
+            window.location.href = "https://www.google.com";
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            startScreen.classList.remove('hidden');
+            quizContainer.classList.add('hidden');
+            summaryScreen.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>
